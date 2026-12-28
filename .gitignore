@@ -1,0 +1,9 @@
+node_modules/
+main.js
+test-out/
+sample-out/
+out/
+releases/
+*.log
+.DS_Store
+data.json

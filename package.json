@@ -1,0 +1,37 @@
+{
+  "name": "citewise",
+  "version": "0.1.0",
+  "description": "Offline academic citations and bibliography compiler for Obsidian.",
+  "scripts": {
+    "build": "node tools/gen-notices.mjs && tsc --noEmit -p . && node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "test": "vitest run"
+  },
+  "author": "FormChime",
+  "license": "MIT",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": {
+    "@retorquere/bibtex-parser": "^17.1.0",
+    "citeproc": "^2.4.63",
+    "fflate": "^0.8.4",
+    "sql.js": "^1.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/sql.js": "^1.16.1",
+    "esbuild": "^0.25.12",
+    "obsidian": "^1.16.0",
+    "typescript": "^5.8.3",
+    "vitest": "3.2"
+  },
+  "keywords": [
+    "obsidian",
+    "plugin",
+    "citation",
+    "bibliography",
+    "bibtex",
+    "csl",
+    "zotero"
+  ]
+}

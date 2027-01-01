@@ -1,8 +1,8 @@
 {
   "id": "citewise",
   "name": "Citewise",
-  "version": "0.1.0",
-  "minAppVersion": "1.5.7",
+  "version": "0.1.1",
+  "minAppVersion": "1.7.2",
   "description": "Insert academic citations and compile bibliographies offline from BibTeX, CSL JSON, or a local Zotero library. No Better BibTeX or Pandoc needed. Optional Pro upgrade.",
   "author": "FormChime",
   "authorUrl": "https://formchime.com",

@@ -84,7 +84,7 @@ The `style` line is optional and needs Pro.
 
 ## Zotero (Pro)
 
-Point Citewise at your `zotero.sqlite` file. Citewise reads a private copy in memory, including changes still waiting in the database's write-ahead log, and never writes to your Zotero data. Citekeys come from Zotero's citation key field or a `Citation Key:` line in the Extra field. When neither exists, Citewise generates one.
+Point Citewise at your `zotero.sqlite` file. Citewise opens your Zotero database **read-only**: it reads a private copy in memory, including changes still waiting in the database's write-ahead log, and never writes to, moves, or modifies your Zotero data. Citekeys come from Zotero's citation key field or a `Citation Key:` line in the Extra field. When neither exists, Citewise generates one.
 
 ## Citation checks (Pro)
 

@@ -294,7 +294,7 @@ export class ExportModal extends Modal {
 		}
 		c.createDiv({ cls: 'cw-hint', text: 'Files are saved to ' + (this.plugin.settings.exportFolder || 'the vault root') + '. Your notes are not modified.' });
 		const out = c.createDiv({ cls: 'cw-export-out' });
-		const btn = button(c.createDiv({ cls: 'cw-actions' }), 'Export', async () => {
+		const btn = button(c.createDiv({ cls: 'cw-actions' }), 'Export', () => { void (async () => {
 			btn.disabled = true; out.empty();
 			try {
 				const r = await this.plugin.exportBibliography(this.mode === 'note' && file ? { file } : { folder: this.folder }, [...this.formats], this.style);
@@ -314,7 +314,7 @@ export class ExportModal extends Modal {
 				if (r.unresolved.length) out.createDiv({ cls: 'cw-alert is-error', text: 'Skipped unresolved: ' + r.unresolved.map((k) => '@' + k).join(', ') });
 			} catch (err) { out.createDiv({ cls: 'cw-alert is-error', text: String((err as Error).message ?? err) }); }
 			btn.disabled = false;
-		}, true);
+		})(); }, true);
 	}
 	onClose(): void { this.contentEl.empty(); }
 }

@@ -1,6 +1,6 @@
 import { lineIndex } from './bibtex';
 import { anyDate } from './dates';
-import { CslDate, CslItem, CslName, Entry, ParsedSource, SourceInfo, SourceProblem, generateKey, makeEntry, validKey } from './model';
+import { CslDate, CslItem, CslName, Entry, ParsedSource, SourceInfo, SourceProblem, generateKey, makeEntry, primitiveText, validKey } from './model';
 
 const NAME_VARS = ['author', 'chair', 'collection-editor', 'compiler', 'composer', 'container-author', 'contributor', 'curator', 'director', 'editor', 'editorial-director', 'executive-producer', 'guest', 'host', 'interviewer', 'illustrator', 'narrator', 'organizer', 'original-author', 'performer', 'producer', 'recipient', 'reviewed-author', 'script-writer', 'series-creator', 'translator'];
 const DATE_VARS = ['accessed', 'available-date', 'event-date', 'issued', 'original-date', 'submitted'];
@@ -18,7 +18,8 @@ function fixDate(d: unknown): CslDate | undefined {
 	if (typeof d !== 'object') return undefined;
 	const o = { ...(d as CslDate) };
 	if (Array.isArray(o['date-parts'])) {
-		const parts = o['date-parts'].filter(Array.isArray).map((p) => p.filter((x) => x !== null && x !== undefined && x !== '').map((x) => (typeof x === 'string' && /^-?\d+$/.test(x) ? +x : x)));
+		const rawParts: unknown[] = o['date-parts'];
+		const parts: (number | string)[][] = rawParts.filter((p): p is unknown[] => Array.isArray(p)).map((p) => p.filter((x) => x !== null && x !== undefined && x !== '').map((x): number | string => (typeof x === 'string' && /^-?\d+$/.test(x) ? +x : typeof x === 'number' ? x : primitiveText(x))));
 		if (parts.length && parts[0].length) { o['date-parts'] = parts; return o; }
 		delete o['date-parts'];
 	}
@@ -44,7 +45,7 @@ export function normalizeCsl(raw: Record<string, unknown>): CslItem {
 	if (c.journalAbbreviation && !c['container-title-short']) c['container-title-short'] = c.journalAbbreviation;
 	if (c.event && !c['event-title']) c['event-title'] = c.event;
 	for (const k of ['title', 'DOI', 'URL', 'container-title', 'page', 'volume', 'issue', 'publisher']) {
-		if (c[k] !== undefined && c[k] !== null && typeof c[k] !== 'string') c[k] = String(c[k]);
+		if (c[k] !== undefined && c[k] !== null && typeof c[k] !== 'string') c[k] = primitiveText(c[k]);
 	}
 	return c;
 }
@@ -70,7 +71,7 @@ export function parseCslJson(src: string, source: SourceInfo): ParsedSource {
 		if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { problems.push({ source: source.label, message: 'Item ' + (i + 1) + ' is not an object and was skipped.' }); return; }
 		const csl = normalizeCsl(raw as Record<string, unknown>);
 		const id = csl.id === undefined || csl.id === null ? '' : String(csl.id).trim();
-		const ck = typeof csl['citation-key'] === 'string' ? (csl['citation-key'] as string).trim() : '';
+		const ck = typeof csl['citation-key'] === 'string' ? csl['citation-key'].trim() : '';
 		const key = ck || (id && validKey(id) && !/^https?:/i.test(id) ? id : generateKey(csl, 'item' + (i + 1)));
 		let line: number | undefined;
 		if (id) {

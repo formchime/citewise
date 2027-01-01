@@ -50,9 +50,16 @@ export interface SourceProblem { source: string; message: string; line?: number;
 
 export interface ParsedSource { entries: Entry[]; problems: SourceProblem[] }
 
+/** Text of a primitive value; objects and arrays give '' instead of '[object Object]'. */
+export function primitiveText(s: unknown): string {
+	if (typeof s === 'string') return s;
+	if (typeof s === 'number' || typeof s === 'boolean' || typeof s === 'bigint') return String(s);
+	return '';
+}
+
 export function stripMarkup(s: unknown): string {
 	if (s === undefined || s === null) return '';
-	return String(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+	return primitiveText(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 }
 
 export function fold(s: string): string {
@@ -97,7 +104,7 @@ export function yearOf(c: CslItem): string {
 
 export function normalizeDoi(doi: unknown): string {
 	if (!doi) return '';
-	let s = String(doi).trim().toLowerCase();
+	let s = primitiveText(doi).trim().toLowerCase();
 	s = s.replace(/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)/, '');
 	try { s = decodeURIComponent(s); } catch { /* keep */ }
 	return s.replace(/[\s.]+$/, '');

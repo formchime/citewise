@@ -1,6 +1,6 @@
 {
   "name": "citewise",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Offline academic citations and bibliography compiler for Obsidian.",
   "scripts": {
     "build": "node tools/gen-notices.mjs && tsc --noEmit -p . && node esbuild.config.mjs production",

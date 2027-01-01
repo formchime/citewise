@@ -58,9 +58,9 @@ export const DEFAULT_SETTINGS: CiteSettings = {
 export function mergeSettings(saved: unknown): CiteSettings {
 	const s = saved && typeof saved === 'object' ? (saved as Partial<CiteSettings>) : {};
 	const d = DEFAULT_SETTINGS;
-	const str = (k: keyof CiteSettings) => (typeof s[k] === 'string' ? (s[k] as string) : (d[k] as string));
-	const bool = (k: keyof CiteSettings) => (typeof s[k] === 'boolean' ? (s[k] as boolean) : (d[k] as boolean));
-	const strs = (k: 'customStyles' | 'templateFields') => (Array.isArray(s[k]) ? s[k]!.filter((x) => typeof x === 'string') : [...d[k]]);
+	const str = (k: 'style' | 'noteFolder' | 'noteName' | 'template' | 'templatePath' | 'exportFolder' | 'docxFont'): string => { const v = s[k]; return typeof v === 'string' ? v : d[k]; };
+	const bool = (k: 'autocomplete' | 'renderInReading' | 'narrative'): boolean => { const v = s[k]; return typeof v === 'boolean' ? v : d[k]; };
+	const strs = (k: 'customStyles' | 'templateFields') => (Array.isArray(s[k]) ? s[k].filter((x) => typeof x === 'string') : [...d[k]]);
 	return {
 		sources: Array.isArray(s.sources) ? s.sources.filter((x) => x && typeof x.path === 'string' && ['bibtex', 'csljson', 'zotero'].includes(x.kind)).map((x) => ({ path: x.path, kind: x.kind })) : [],
 		style: str('style'),

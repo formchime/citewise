@@ -10,7 +10,7 @@ let sqlPromise: Promise<SqlJsStatic> | null = null;
 function sql(): Promise<SqlJsStatic> {
 	if (!sqlPromise) {
 		const bin = wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) as ArrayBuffer;
-		sqlPromise = initSqlJs({ wasmBinary: bin } as never).catch((e) => { sqlPromise = null; throw e; });
+		sqlPromise = initSqlJs({ wasmBinary: bin }).catch((e) => { sqlPromise = null; throw e; });
 	}
 	return sqlPromise;
 }
@@ -100,7 +100,7 @@ export async function readZotero(bytes: Uint8Array, wal: Uint8Array | undefined,
 		const baseOf = new Map<string, string>();
 		if (tables.has(baseT)) for (const r of rows(db, 'SELECT itemTypeID, baseFieldID, fieldID FROM ' + baseT)) {
 			const b = fieldName.get(+r.baseFieldID!), f = fieldName.get(+r.fieldID!);
-			if (b && f) baseOf.set(r.itemTypeID + ':' + f, b);
+			if (b && f) baseOf.set(String(r.itemTypeID) + ':' + f, b);
 		}
 		const deleted = new Set<number>();
 		if (tables.has('deletedItems')) for (const r of rows(db, 'SELECT itemID FROM deletedItems')) deleted.add(+r.itemID!);
@@ -206,7 +206,9 @@ export async function readZotero(bytes: Uint8Array, wal: Uint8Array | undefined,
 			for (const cr of it.creators) {
 				const cv = ZOTERO_CSL.names[cr.t] ?? (cr.t === primary ? 'author' : undefined);
 				if (!cv) continue;
-				((c[cv] as CslName[] | undefined) ?? (c[cv] = [] as CslName[]) as CslName[]).push(cr.n);
+				let names = c[cv];
+				if (!Array.isArray(names)) { names = []; c[cv] = names; }
+				(names as CslName[]).push(cr.n);
 			}
 			let extraKey = '';
 			if (it.f.extra) {
@@ -237,7 +239,7 @@ export async function readZotero(bytes: Uint8Array, wal: Uint8Array | undefined,
 		for (const { it, c } of pendingGen) {
 			const base = generateKey(c, it.key.toLowerCase());
 			let key = base, i = 0;
-			while (used.has(key)) key = base + String.fromCharCode(97 + (i % 26)) + (i >= 26 ? Math.floor(i / 26) : ''), i++;
+			while (used.has(key)) { key = base + String.fromCharCode(97 + (i % 26)) + (i >= 26 ? Math.floor(i / 26) : ''); i++; }
 			used.add(key);
 			generated.push(finish(it, c, key, 'generated'));
 		}

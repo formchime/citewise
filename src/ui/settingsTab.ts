@@ -6,7 +6,6 @@ import { getDeviceLabel } from '../license/deviceLabel';
 import { obsidianHttpGetJson } from '../license/obsidianHttp';
 import type CitewisePlugin from '../main';
 import { detectZotero } from '../sources';
-import type { CiteSettings } from '../core/settings';
 
 const KIND = { bibtex: 'BibTeX', csljson: 'CSL JSON', zotero: 'Zotero (read-only)' };
 
@@ -22,7 +21,7 @@ export class CiteSettingsTab extends PluginSettingTab {
 		new Setting(this.containerEl).setName(name).setDesc(desc).addText((t) => t.setPlaceholder(ph).setValue(this.plugin.settings[key]).setDisabled(!pro).onChange(async (v) => { this.plugin.settings[key] = v.trim(); await this.plugin.saveSettings(); }));
 	}
 	private toggle(key: 'autocomplete' | 'renderInReading' | 'narrative', name: string, desc: string): void {
-		new Setting(this.containerEl).setName(name).setDesc(desc).addToggle((t) => t.setValue(this.plugin.settings[key]).onChange(async (v) => { (this.plugin.settings as CiteSettings)[key] = v; await this.plugin.saveSettings(); }));
+		new Setting(this.containerEl).setName(name).setDesc(desc).addToggle((t) => t.setValue(this.plugin.settings[key]).onChange(async (v) => { this.plugin.settings[key] = v; await this.plugin.saveSettings(); }));
 	}
 
 	display(): void {
@@ -91,7 +90,7 @@ export class CiteSettingsTab extends PluginSettingTab {
 			const cb = lab.createEl('input', { type: 'checkbox' });
 			cb.checked = s.templateFields.includes(f); cb.disabled = !pro;
 			lab.appendText(' ' + f);
-			cb.addEventListener('change', async () => { s.templateFields = cb.checked ? [...new Set([...s.templateFields, f])] : s.templateFields.filter((x) => x !== f); await p.saveSettings(); });
+			cb.addEventListener('change', () => { void (async () => { s.templateFields = cb.checked ? [...new Set([...s.templateFields, f])] : s.templateFields.filter((x) => x !== f); await p.saveSettings(); })(); });
 		}
 		const tpl = new Setting(el).setName('Template').setDesc('Use {{field}}, {{field|list}}, {{field|yaml}}, {{field|bullets}}, and {{#field}}…{{/field}}.');
 		tpl.settingEl.addClass('cw-template-setting');

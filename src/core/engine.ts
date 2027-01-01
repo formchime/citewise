@@ -3,7 +3,7 @@ import CSL from 'citeproc';
 import type { CslEngine } from 'citeproc';
 import type { CiteItem, Cluster } from './citations';
 import type { Library } from './library';
-import { CslItem, Entry, MissingField, familyText, primaryNames, stripMarkup } from './model';
+import { CslItem, Entry, MissingField, familyText, primaryNames, primitiveText, stripMarkup } from './model';
 import { LOCALE_EN_US, StyleDef } from './styles';
 
 export interface Seg { text: string; i?: boolean; b?: boolean; sc?: boolean; sup?: boolean; sub?: boolean; u?: boolean }
@@ -122,7 +122,7 @@ function acquireEngine(style: StyleDef, items: Map<string, CslItem>): PooledEngi
 		e.restoreProcessorState([]);
 		Object.assign(e.tmp, p.tmp);
 		Object.assign(e.opt, p.opt);
-		e.setOutputFormat(String(p.opt.mode ?? 'html'));
+		e.setOutputFormat(primitiveText(p.opt.mode ?? 'html'));
 		p.items = items;
 		engineStats.reused++;
 	} else {
@@ -210,7 +210,7 @@ export function compile(lib: Library, clusters: Cluster[], style: StyleDef, extr
 				// Narrative citations read as prose: "Burns and Hohnemann (2022)", not "Burns & Hohnemann".
 				author = author.map((s) => ({ ...s, text: s.text.replace(/,?\s&\s/g, ' and ') }));
 				const rest = plain(b);
-				segs = !/NO_PRINTED_FORM/.test(rest) && rest.replace(/[()\[\]\s]/g, '') ? [...author, { text: ' ' }, ...b] : author;
+				segs = !/NO_PRINTED_FORM/.test(rest) && rest.replace(/[()[\]\s]/g, '') ? [...author, { text: ' ' }, ...b] : author;
 			} else segs = htmlToSegs(byId.get(c.id) ?? '');
 			if (isNote && segs[0]) segs[0] = { ...segs[0], text: segs[0].text.charAt(0).toUpperCase() + segs[0].text.slice(1) };
 		}

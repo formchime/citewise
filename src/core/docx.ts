@@ -1,7 +1,8 @@
 import { strToU8, zipSync } from 'fflate';
 import type { Compiled, Seg } from './engine';
 
-const esc = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const stripInvalidXml = (s: string): string => { let out = ''; for (const ch of s) { const c = ch.charCodeAt(0); if (c < 32 && c !== 9 && c !== 10 && c !== 13) continue; out += ch; } return out; };
+const esc = (s: string) => stripInvalidXml(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function runs(segs: Seg[]): string {
 	return segs.map((s) => {

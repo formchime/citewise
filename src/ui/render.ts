@@ -78,7 +78,7 @@ export async function renderReadingCitations(plugin: CitewisePlugin, el: HTMLEle
 	if (!c.clusters.length) return;
 	const info = ctx.getSectionInfo(el);
 	const pool = c.clusters.filter((x) => !info || (x.cluster.line >= info.lineStart && x.cluster.line <= info.lineEnd));
-	const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+	const walker = activeDocument.createTreeWalker(el, NodeFilter.SHOW_TEXT);
 	const nodes: Text[] = [];
 	while (walker.nextNode()) {
 		const n = walker.currentNode as Text;
@@ -89,7 +89,7 @@ export async function renderReadingCitations(plugin: CitewisePlugin, el: HTMLEle
 		const found = findCitations(n.data, { narrative: plugin.settings.narrative, known: (k) => plugin.library.candidates(k).length > 0 })
 			.filter((x) => !(x.narrative && x.from === 0 && /[\p{L}\p{N}_.@/\\-]/u.test(prev)));
 		if (!found.length) continue;
-		const frag = document.createDocumentFragment();
+		const frag = createFragment();
 		let pos = 0;
 		for (const cl of found) {
 			const i = pool.findIndex((p) => p.cluster.raw === cl.raw);

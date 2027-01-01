@@ -24,6 +24,7 @@ export class CiteSuggest extends EditorSuggest<Entry> {
 
 	renderSuggestion(e: Entry, el: HTMLElement): void {
 		el.addClass('cw-suggest');
+		el.closest('.suggestion-container')?.addClass('cw-suggest-popup');
 		entryLine(el, e, this.plugin.library.candidates(e.key).length > 1);
 	}
 

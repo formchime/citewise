@@ -1,10 +1,11 @@
 import type { CslDate } from './model';
+import { primitiveText } from './model';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 export function monthNumber(v: unknown): number | undefined {
 	if (v === undefined || v === null) return undefined;
-	const s = String(v).trim().toLowerCase();
+	const s = primitiveText(v).trim().toLowerCase();
 	if (/^\d{1,2}$/.test(s)) { const n = +s; return n >= 1 && n <= 12 ? n : undefined; }
 	const i = MONTHS.indexOf(s.slice(0, 3));
 	return i >= 0 ? i + 1 : undefined;

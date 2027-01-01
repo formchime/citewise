@@ -33,7 +33,7 @@ const LANG: Record<string, string> = {
 };
 
 function clean(s: string): string {
-	return s.normalize('NFC').replace(/\u0000/g, '').replace(/&(amp|lt|gt|quot|nbsp|#\d+);/g, (m, e: string) => e[0] === '#' ? String.fromCodePoint(Math.min(0x10ffff, +e.slice(1))) : ({ amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ' } as Record<string, string>)[e] ?? m).replace(/<span class="nocase">(<(i|b|sup|sub)>[^<]*<\/\2>)<\/span>/g, '$1').replace(/\s+/g, ' ').trim();
+	return s.normalize('NFC').split(String.fromCharCode(0)).join('').replace(/&(amp|lt|gt|quot|nbsp|#\d+);/g, (m, e: string) => e[0] === '#' ? String.fromCodePoint(Math.min(0x10ffff, +e.slice(1))) : ({ amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ' } as Record<string, string>)[e] ?? m).replace(/<span class="nocase">(<(i|b|sup|sub)>[^<]*<\/\2>)<\/span>/g, '$1').replace(/\s+/g, ' ').trim();
 }
 
 function names(v: unknown): CslName[] | undefined {

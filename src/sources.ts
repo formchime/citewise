@@ -57,9 +57,9 @@ export async function loadSource(info: SourceInfo, zoteroLibrary: 'all' | 'user'
 				bytes = new Uint8Array(await fs.readFile(info.absPath));
 				try { wal = new Uint8Array(await fs.readFile(info.absPath + '-wal')); } catch { wal = undefined; }
 				if (i >= 2 || before === (await signature(info.absPath))) break;
-				await new Promise((r) => setTimeout(r, 150));
+				await new Promise((r) => window.setTimeout(r, 150));
 			}
-			return await readZotero(bytes, wal, info, { library: zoteroLibrary, dataDir: path.dirname(info.absPath), joinPath: path.join });
+			return await readZotero(bytes, wal, info, { library: zoteroLibrary, dataDir: path.dirname(info.absPath), joinPath: (a: string, b: string) => path.join(a, b) });
 		}
 		const text = await readText(info.absPath);
 		return info.kind === 'bibtex' ? parseBibtex(text, info) : parseCslJson(text, info);
@@ -82,7 +82,7 @@ export async function detectZotero(): Promise<string | null> {
 			try {
 				const prefs = await fs.readFile(path.join(r, d, 'prefs.js'), 'utf8');
 				const m = /"extensions\.zotero\.dataDir",\s*"((?:[^"\\]|\\.)*)"/.exec(prefs);
-				if (m) cands.push(path.join(JSON.parse('"' + m[1] + '"'), 'zotero.sqlite'));
+				if (m) cands.push(path.join(String(JSON.parse('"' + m[1] + '"')), 'zotero.sqlite'));
 			} catch { /* next */ }
 		}
 	}
